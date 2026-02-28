@@ -1,0 +1,100 @@
+# ==========================================
+#        Konfiguracja lvlSystem
+# ==========================================
+
+settings:
+  prefix: "&7[&6-=Þ=-&7]&f "
+  vip-multiplier: 1.1
+  xp-per-level-base: 75.0
+  tab-format: "&7[&a%lvl%&7] &f%player%"
+
+
+
+messages:
+  reload-success: "&aKonfiguracja została przeładowana!"
+  player-not-found: "&cGracz o tej nazwie jest offline."
+  wrong-tool: "&cNiewłaściwy poziom kilofa - brak XP!"
+  actionbar-xp: "&a+%xp%xp &8| &fSuma: %total% XP"
+  storage-empty: "&cTwój schowek jest pusty!"
+
+  stats-format:
+    - "&8&m-------&r %prefix% &8&m-------"
+    - "&7Statystyki gracza: &f%player%"
+    - "&7Poziom: &e%lvl%"
+    - "&7Suma całkowita XP: &b%total%"
+    - "&7Postęp: &a%prog% &8/ &a%exto% XP &8(%perc%%)"
+    - "&7Pasek: &r%pcore_progressbar%" # To zostanie zamienione na pasek [||||||....]
+    - "&8&m-----------------------"
+
+  help:
+    header: "&8&m-------&r %prefix%&e&lPOMOC &8&m-------"
+    stats: "&e/lvl &8- &7Twoje statystyki"
+    bonus: "&e/lvl bonus &8- &7Menu bonusów"
+    claim: "&e/lvl odbierz &8- &7Odbierz nagrody"
+    top: "&e/lvl top &8- &7Ranking graczy"
+    rewards-title: "&6Nagrody (najedź na nazwę):"
+    reward-list-prefix: " &8» &eLvl %req_lvl%&8: "
+    footer: "&8&m-------------------------------"
+    hover:
+      header: "&6&lSzczegóły nagrody:"
+      money: "&8- &aPieniądze: &f%money%$"
+      items-title: "&8- &bPrzedmioty:"
+      item-format: "   &7x%amt% %item%"
+      bonus-title: "&8- &dBonusy w /lvl bonus:"
+      bonus-format: "   &7%bonus%"
+
+  levelup:
+    title: "&eGratulacje!"
+    subtitle: "&aAwansowałeś na poziom %lvl%"
+    reward-msg: "&6Otrzymałeś nową nagrodę! Sprawdź &e/lvl help"
+    money-receive: "&aOtrzymałeś dodatkowo &f%money%$ &ana konto!"
+
+  gui:
+    storage-title: "&8Twój Schowek Nagród"
+    bonus-title: "&8Bonusy za Poziom"
+    bonus-item-name: "%bonus% %status%"
+    status-unlocked: "&a(Odblokowano)"
+    status-locked: "&c(Zablokowane)"
+    bonus-req: "&7Wymagany Lvl: &e%req_lvl%"
+    bonus-click-toggle: "&eKliknij, aby przełączyć!"
+    bonus-click-locked: "&cOsiągnij wymagany poziom!"
+
+  top:
+    header: "&e&lTOP 10 Ranking Poziomów:"
+    format: "&6%pos%. &f%player% &8- &a%lvl% lvl"
+
+
+rewards:
+  5:
+    name: "&aZestaw Startowy"
+    items:
+      - "STONE_SWORD;1"
+      - "BREAD;16"
+    effects:
+      - "SPEED;10;0;&bSzybkość I"
+  10:
+    name: "&6Zestaw VIP"
+    money: 500.0
+    items:
+      - "IRON_PICKAXE;1"
+      - "GOLDEN_APPLE;1"
+
+# Lista rud i ilość przyznawanego XP
+ores:
+  COAL_ORE: 3.0
+  DEEPSLATE_COAL_ORE: 3.5
+  IRON_ORE: 8.0
+  DEEPSLATE_IRON_ORE: 10.0
+  GOLD_ORE: 15.0
+  DEEPSLATE_GOLD_ORE: 18.0
+  DIAMOND_ORE: 50.0
+  DEEPSLATE_DIAMOND_ORE: 65.0
+  EMERALD_ORE: 100.0
+  DEEPSLATE_EMERALD_ORE: 120.0
+  LAPIS_ORE: 20.0
+  DEEPSLATE_LAPIS_ORE: 25.0
+  REDSTONE_ORE: 10.0
+  DEEPSLATE_REDSTONE_ORE: 12.0
+  NETHER_QUARTZ_ORE: 5.0
+  NETHER_GOLD_ORE: 7.0
+  ANCIENT_DEBRIS: 250.0

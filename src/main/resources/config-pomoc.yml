@@ -1,0 +1,11 @@
+# Konfiguracja komendy /pomoc
+pomoc-wiadomosc:
+  - "&8&m----------------------------------------"
+  - "&6&lPOMOC SERWERA pCore"
+  - ""
+  - "&e/lvl &7- Twoje statystyki"
+  - "&e/lvl top &7- Ranking graczy"
+  - "&e/lvl bonus &7- Menu efektów"
+  - "&e/lvl odbierz &7- Magazyn nagród"
+  - ""
+  - "&8&m----------------------------------------"

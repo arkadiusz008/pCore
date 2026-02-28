@@ -1,0 +1,20 @@
+settings:
+  prefix: "&7[&6pCore&7]&f "
+  # Formaty czatu (kolejność ma znaczenie - plugin sprawdzi je od góry)
+  chat-formats:
+    admin:
+      permission: "pcore.admin"
+      format: "&8[&7{TIME}&8] &8[&a{LEVEL}&8] &c&lADMIN &6{PLAYER}&8: &f{MESSAGE}"
+    vip:
+      permission: "pcore.vip"
+      format: "&8[&7{TIME}&8] &8[&a{LEVEL}&8] &bVIP &6{PLAYER}&8: &f{MESSAGE}"
+    default:
+      permission: "none"
+      format: "&8[&7{TIME}&8] &8[&a{LEVEL}&8] &6{PLAYER}&8: &f{MESSAGE}"
+
+  # Konfiguracja wspomnień (mentions)
+  mentions:
+    enabled: true
+    color: "&e" # Kolor wspomnianego nicku
+    sound: "ENTITY_EXPERIENCE_ORB_PICKUP" # Dźwięk po wspomnieniu
+    permission: "pcore.chat.mentions" # Uprawnienie do wspomnień

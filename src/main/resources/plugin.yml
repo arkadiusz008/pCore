@@ -1,0 +1,35 @@
+name: pCore
+version: 1.3
+main: pl.sula008.pCore.pCore
+api-version: 1.21 # Zaktualizowane pod Twoją wersję 1.21.1
+author: sula008
+description: Zintegrowany system poziomow i czatu.
+depend: [Vault] # Zmienione na depend, bo system nagród tego wymaga
+softdepend: [PlaceholderAPI]
+
+commands:
+  pcore:
+    description: Glowna komenda administracyjna systemu pCore.
+    permission: pcore.admin
+    usage: /pcore [reload|setlvl]
+    aliases: [pc]
+  lvl:
+    description: Glowna komenda systemu poziomow dla graczy.
+    usage: /lvl [help|top|bonus|odbierz|nick]
+    aliases: [level, ranga]
+  pomoc:
+    description: Menu pomocy serwera.
+
+permissions:
+  pcore.admin:
+    description: Dostep do pelnego zarządzania pluginem pCore.
+    default: op
+  rp.admin:
+    description: Starsze uprawnienie administracyjne (dla kompatybilności).
+    default: op
+  rp.vip:
+    description: Mnoznik XP dla rangi VIP.
+    default: false
+  pcore.chat.colors:
+    description: Pozwala uzywac kolorow na czacie.
+    default: false
