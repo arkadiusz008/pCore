@@ -1,11 +1,160 @@
-# Konfiguracja komendy /pomoc
+gui:
+  title: "&8&lMenu Pomocy"
+  size: 27
+  filler:
+    enabled: true
+    material: GRAY_STAINED_GLASS_PANE
+    name: " "
+
+items:
+  10:
+    material: BOOK
+    amount: 1
+    name: "&e&lPoziomy i XP"
+    lore:
+      - "&7Kliknij, aby zobaczyc szczegoly."
+      - "&eLPM &8- &7Otworz podmenu"
+      - "&6PPM &8- &7Pokaz statystyki (/lvl)"
+      - "&bSrodkowy &8- &7Zamknij menu"
+    glow: true
+    click-actions:
+      left: OPEN
+      right: CMD
+      middle: CLOSE
+    command: "lvl"
+    submenu:
+      title: "&8Pomoc &7> &ePoziomy i XP"
+      size: 27
+      filler:
+        enabled: true
+        material: GRAY_STAINED_GLASS_PANE
+        name: " "
+      back-button:
+        enabled: true
+        slot: 26 # prawy dolny rog dla size: 27 (albo 0 dla pierwszego slotu)
+        material: ARROW
+        name: "&c&lPowrot"
+        lore:
+          - "&7Wroc do menu glownego."
+      items:
+        11:
+          material: DIAMOND_PICKAXE
+          name: "&b&lRudy i kopanie"
+          lore:
+            - "&7XP zalezy od rodzaju rudy i poziomu."
+            - "&7Postawione bloki nie daja XP."
+            - "&eLPM &8- &7Podmenu rud (Deepslate / Ancient)"
+            - "&6PPM &8- &7Topka graczy (/lvl top)"
+            - "&bSrodkowy &8- &7Zamknij menu"
+          click-actions:
+            left: OPEN
+            right: CMD
+            middle: CLOSE
+          command: "lvl top"
+          submenu:
+            title: "&8Poziomy i XP &7> &bRudy i kopanie"
+            size: 27
+            filler:
+              enabled: true
+              material: GRAY_STAINED_GLASS_PANE
+              name: " "
+            back-button:
+              enabled: true
+              slot: 26
+              material: ARROW
+              name: "&c&lPowrot"
+              lore:
+                - "&7Wroc do Poziomy i XP."
+            items:
+              11:
+                material: DEEPSLATE_COAL_ORE
+                name: "&7Wegiel i Lupkowy Wegiel"
+                lore:
+                  - "&7Szybki start na niskich poziomach."
+                  - "&7Silk Touch blokuje XP za rudy."
+              13:
+                material: DEEPSLATE_DIAMOND_ORE
+                name: "&bDiamenty i Szmaragdy"
+                lore:
+                  - "&7Wysokie wartosci bazowe XP."
+                  - "&7Dzialaja mnozniki przedzialow lvl."
+              15:
+                material: ANCIENT_DEBRIS
+                name: "&6Pradawne Zgliszcza"
+                lore:
+                  - "&7Najwyzszy bazowy zastrzyk XP z blokow."
+                  - "&eLPM &8- &7Zamknij menu"
+                click-actions:
+                  left: CLOSE
+        13:
+          material: OAK_LOG
+          name: "&6&lDrewno i uprawy"
+          lore:
+            - "&7Bez wymogu siekiery ani motyki."
+            - "&7Licza sie tylko dojrzale uprawy."
+        15:
+          material: FISHING_ROD
+          name: "&3&lLowienie i moby"
+          lore:
+            - "&7Dodatkowe XP za rzadkie lupy."
+            - "&7Mnozniki dzialaja wg przedzialow lvl."
+  12:
+    material: EMERALD
+    amount: 1
+    name: "&a&lEkonomia i Rangi"
+    lore:
+      - "&7Kliknij, aby zobaczyc bonusy i prefixy."
+      - "&eLPM &8- &7Otworz podmenu"
+      - "&6PPM &8- &7Otworz /lvl bonus"
+      - "&bSrodkowy &8- &7Zamknij menu"
+    click-actions:
+      left: OPEN
+      right: CMD
+      middle: CLOSE
+    command: "lvl bonus"
+    submenu:
+      title: "&8Pomoc &7> &aEkonomia i Rangi"
+      size: 27
+      back-button:
+        enabled: true
+        slot: 0
+        material: BARRIER
+        name: "&c&lPowrot"
+        lore:
+          - "&7Kliknij, aby wrocic."
+      items:
+        13:
+          material: NETHER_STAR
+          name: "&e&lPrefixy i Efekty"
+          lore:
+            - "&7Komendy: &f/lvl bonus&7, &f/lvl prefix"
+            - "&7Nagrody trafiaja do &f/lvl odbierz"
+  14:
+    material: NAME_TAG
+    amount: 1
+    name: "&b&lCzat i Wzmianki"
+    lore:
+      - "&7Wpisz nick gracza, aby go wspomniec."
+      - "&7Kliknij nick na czacie, by odpowiedziec."
+  16:
+    material: COMPASS
+    amount: 1
+    name: "&6&lWskazowki"
+    lore:
+      - "&7Wbijaj kolejne poziomy i sprawdzaj &e/lvl top&7."
+      - "&eLPM &8- &7Otworz /lvl top"
+      - "&6PPM &8- &7Otworz /lvl odbierz"
+      - "&bSrodkowy &8- &7Zamknij menu"
+    click-actions:
+      left: CMD
+      right: CMD
+      middle: CLOSE
+    command: "lvl top"
+
+# Opis calosci (sciagawka dla administracji i konfiguracji):
+# - click-actions obsluguje: left, right, middle
+# - dostepne typy akcji: OPEN (otwiera submenu), CMD (wykonuje command), CLOSE (zamyka GUI), NONE (brak akcji)
+# - submenu mozna zagniezdzac (np. Poziomy i XP -> Rudy i kopanie -> konkretne rudy)
+# - back-button mozna ustawic na dowolnym slocie (np. 0 lub 26 dla size: 27)
 pomoc-wiadomosc:
-  - "&8&m----------------------------------------"
-  - "&6&lPOMOC SERWERA pCore"
-  - ""
-  - "&e/lvl &7- Twoje statystyki"
-  - "&e/lvl top &7- Ranking graczy"
-  - "&e/lvl bonus &7- Menu efektów"
-  - "&e/lvl odbierz &7- Magazyn nagród"
-  - ""
-  - "&8&m----------------------------------------"
+  - "&6&lPomoc serwera &8- &7uzyj /pomoc w grze, aby otworzyc menu."

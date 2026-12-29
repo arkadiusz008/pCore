@@ -6,6 +6,19 @@ settings:
   prefix: "&7[&6-=Þ=-&7]&f "
   vip-multiplier: 1.1
   xp-per-level-base: 75.0
+  # Mnożniki XP zależne od poziomu gracza (dowolne przedziały "min-max": mnożnik)
+  # Przykład: 1.15 oznacza +15% więcej XP, 2.5 oznacza +150% (2.5x)
+  level-xp-multipliers:
+    "1-9": 1.0
+    "10-19": 1.15
+    "20-29": 1.35
+    "30-39": 1.65
+    "40-49": 2.1
+    "50-59": 2.8
+    "60-69": 4.0
+    "70-79": 6.0
+    "80-89": 9.5
+    "90-100": 15.0
   # Formaty TAB (kolejność ma znaczenie - plugin sprawdzi je od góry)
   tab-formats:
     admin:
@@ -94,63 +107,63 @@ rewards:
 
 # Lista rud i ilość przyznawanego XP
 ores:
-  COAL_ORE: 3.0
-  DEEPSLATE_COAL_ORE: 3.5
-  IRON_ORE: 8.0
-  DEEPSLATE_IRON_ORE: 10.0
-  GOLD_ORE: 15.0
-  DEEPSLATE_GOLD_ORE: 18.0
-  DIAMOND_ORE: 50.0
-  DEEPSLATE_DIAMOND_ORE: 65.0
-  EMERALD_ORE: 100.0
-  DEEPSLATE_EMERALD_ORE: 120.0
-  LAPIS_ORE: 20.0
-  DEEPSLATE_LAPIS_ORE: 25.0
-  REDSTONE_ORE: 10.0
-  DEEPSLATE_REDSTONE_ORE: 12.0
-  NETHER_QUARTZ_ORE: 5.0
-  NETHER_GOLD_ORE: 7.0
-  ANCIENT_DEBRIS: 250.0
+  COAL_ORE: 5.0
+  DEEPSLATE_COAL_ORE: 6.5
+  IRON_ORE: 14.0
+  DEEPSLATE_IRON_ORE: 18.0
+  GOLD_ORE: 26.0
+  DEEPSLATE_GOLD_ORE: 32.0
+  DIAMOND_ORE: 85.0
+  DEEPSLATE_DIAMOND_ORE: 110.0
+  EMERALD_ORE: 160.0
+  DEEPSLATE_EMERALD_ORE: 195.0
+  LAPIS_ORE: 36.0
+  DEEPSLATE_LAPIS_ORE: 45.0
+  REDSTONE_ORE: 18.0
+  DEEPSLATE_REDSTONE_ORE: 22.0
+  NETHER_QUARTZ_ORE: 9.0
+  NETHER_GOLD_ORE: 13.0
+  ANCIENT_DEBRIS: 320.0
 
 # XP za zabijanie mobów (EntityType)
 mobs:
-  ZOMBIE: 3.0
-  SKELETON: 4.0
-  CREEPER: 5.0
-  SPIDER: 3.0
-  ENDERMAN: 8.0
-  BLAZE: 10.0
-  WITHER_SKELETON: 12.0
+  ZOMBIE: 6.0
+  SKELETON: 7.5
+  CREEPER: 10.0
+  SPIDER: 6.0
+  ENDERMAN: 18.0
+  BLAZE: 22.0
+  WITHER_SKELETON: 28.0
 
 # XP za ścinanie drewna (wymagana siekiera w ręce)
 wood:
-  OAK_LOG: 2.0
-  SPRUCE_LOG: 2.0
-  BIRCH_LOG: 2.0
-  JUNGLE_LOG: 2.5
-  ACACIA_LOG: 2.5
-  DARK_OAK_LOG: 2.5
-  MANGROVE_LOG: 3.0
-  CHERRY_LOG: 3.0
-  CRIMSON_STEM: 3.5
-  WARPED_STEM: 3.5
+  OAK_LOG: 4.0
+  SPRUCE_LOG: 4.0
+  BIRCH_LOG: 4.0
+  JUNGLE_LOG: 5.0
+  ACACIA_LOG: 5.0
+  DARK_OAK_LOG: 5.0
+  MANGROVE_LOG: 6.0
+  CHERRY_LOG: 6.0
+  CRIMSON_STEM: 7.5
+  WARPED_STEM: 7.5
 
 # XP za zbieranie w pełni dojrzałych roślin (wymagana motyka w ręce)
 crops:
-  WHEAT: 2.0
-  CARROTS: 2.0
-  POTATOES: 2.0
-  BEETROOTS: 2.5
-  NETHER_WART: 3.5
+  WHEAT: 4.0
+  CARROTS: 4.0
+  POTATOES: 4.0
+  BEETROOTS: 5.0
+  NETHER_WART: 7.0
 
 # XP za łowienie ryb
 fishing:
   enabled: true
-  default-xp: 4.0
+  default-xp: 8.0
   items:
-    COD: 4.0
-    SALMON: 5.0
-    TROPICAL_FISH: 8.0
-    PUFFERFISH: 7.0
-    NAME_TAG: 15.0
-    ENCHANTED_BOOK: 20.0
+    COD: 8.0
+    SALMON: 10.0
+    TROPICAL_FISH: 16.0
+    PUFFERFISH: 14.0
+    NAME_TAG: 35.0
+    ENCHANTED_BOOK: 55.0

@@ -16,7 +16,11 @@ import org.bukkit.event.player.AsyncPlayerChatEvent;
 
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 import java.util.Set;
+import java.util.UUID;
 
 public class ChatManager implements Listener {
     private final pCore core;
@@ -37,84 +41,112 @@ public class ChatManager implements Listener {
         String level = (d != null) ? String.valueOf(d.lvl) : "1";
         String prefix = (d != null && d.prefix != null) ? d.prefix : "";
 
-        // --- 1. WYBÓR FORMATU Z CONFIGU ---
-        String rawFormat = "&7{PLAYER}: {MESSAGE}"; // Failsafe
+        // 1. Wybor formatu z configu
+        String rawFormat = "&7{PLAYER}: {MESSAGE}";
         ConfigurationSection formats = core.getConfig().getConfigurationSection("settings.chat-formats");
-
         if (formats != null) {
             Set<String> keys = formats.getKeys(false);
             for (String key : keys) {
                 String perm = formats.getString(key + ".permission");
-                if (perm != null && (perm.equalsIgnoreCase("none") || p.hasPermission(perm))) {
+                if ("none".equalsIgnoreCase(perm) || (perm != null && p.hasPermission(perm))) {
                     String candidate = formats.getString(key + ".format");
                     if (candidate != null) {
                         rawFormat = candidate;
                     }
-                    break; // Wybieramy pierwszy pasujący format od góry
+                    break;
                 }
             }
         }
 
-        // --- 2. SYSTEM WSPOMNIEŃ (MENTIONS) ---
+        // 2. Mentions (bezpieczne pobranie listy graczy i dzwieku)
         String rawMessage = e.getMessage();
-        if (core.getConfig().getBoolean("settings.mentions.enabled") && p.hasPermission(core.getConfig().getString("settings.mentions.permission"))) {
+        List<UUID> mentionedPlayers = new ArrayList<>();
+        Sound mentionSound = null;
+
+        boolean mentionsEnabled = core.getConfig().getBoolean("settings.mentions.enabled", false);
+        String mentionPerm = core.getConfig().getString("settings.mentions.permission");
+
+        if (mentionsEnabled && (mentionPerm == null || mentionPerm.isEmpty() || p.hasPermission(mentionPerm))) {
             String mentionColor = core.getConfig().getString("settings.mentions.color", "&e");
             String soundName = core.getConfig().getString("settings.mentions.sound", "ENTITY_EXPERIENCE_ORB_PICKUP");
+            mentionSound = resolveSound(soundName);
 
-            for (Player online : Bukkit.getOnlinePlayers()) {
-                if (rawMessage.contains(online.getName())) {
-                    rawMessage = rawMessage.replace(online.getName(), color(mentionColor + online.getName() + "&r&f"));
-                    online.playSound(online.getLocation(), Sound.valueOf(soundName), 1f, 1f);
+            for (Player online : List.copyOf(Bukkit.getOnlinePlayers())) {
+                String name = online.getName();
+                if (!name.isEmpty() && rawMessage.contains(name)) {
+                    rawMessage = rawMessage.replace(name, color(mentionColor + name + "&r"));
+                    mentionedPlayers.add(online.getUniqueId());
                 }
             }
         }
 
         String message = p.hasPermission("pcore.chat.colors") ? color(rawMessage) : rawMessage;
 
-        // --- 3. BUDOWANIE WIADOMOŚCI ---
-        String formatWithPrefix = applyPrefix(rawFormat, prefix);
-        String formattedBase = color(formatWithPrefix
+        // 3. Budowanie wiadomosci
+        String formattedBase = color(rawFormat
                 .replace("{TIME}", time)
-                .replace("{LEVEL}", level));
+                .replace("{LEVEL}", level)
+                .replace("{PREFIX}", color(prefix)));
 
-        String[] parts = formattedBase.split("\\{PLAYER\\}");
-        if (parts.length == 0) return;
+        int markerIdx = formattedBase.indexOf("{PLAYER}");
+        if (markerIdx < 0) {
+            return;
+        }
 
-        String beforePlayer = parts[0];
-        String afterPlayer = (parts.length > 1) ? parts[1].replace("{MESSAGE}", message) : ": " + message;
+        String beforePlayer = formattedBase.substring(0, markerIdx);
+        String afterRaw = formattedBase.substring(markerIdx + "{PLAYER}".length());
+        String afterPlayer = afterRaw.contains("{MESSAGE}")
+                ? afterRaw.replace("{MESSAGE}", message)
+                : afterRaw + ": " + message;
 
-        // Dynamiczne wykrywanie koloru nicku
         String lastColor = ChatColor.getLastColors(beforePlayer);
-        if (lastColor.isEmpty()) lastColor = ChatColor.GRAY.toString();
+        if (lastColor.isEmpty()) {
+            lastColor = ChatColor.GRAY.toString();
+        }
 
         TextComponent playerComp = new TextComponent(lastColor + p.getName());
         playerComp.setClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, p.getName() + " "));
         playerComp.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
-                new ComponentBuilder(color("&7Kliknij, aby wspomnieć &e" + p.getName())).create()));
+                new ComponentBuilder(color("&7Kliknij, aby wspomniec &e" + p.getName())).create()));
 
-        TextComponent finalMsg = new TextComponent(beforePlayer);
-        finalMsg.addExtra(playerComp);
-        finalMsg.addExtra(new TextComponent(afterPlayer));
-
-        for (Player online : Bukkit.getOnlinePlayers()) {
-            online.spigot().sendMessage(finalMsg);
+        TextComponent finalMsg = new TextComponent();
+        for (var baseComp : TextComponent.fromLegacyText(beforePlayer)) {
+            finalMsg.addExtra(baseComp);
         }
-        Bukkit.getConsoleSender().sendMessage(beforePlayer + p.getName() + afterPlayer);
+        finalMsg.addExtra(playerComp);
+        for (var afterComp : TextComponent.fromLegacyText(afterPlayer)) {
+            finalMsg.addExtra(afterComp);
+        }
+
+        String consoleLine = beforePlayer + p.getName() + afterPlayer;
+        Sound finalSound = mentionSound;
+
+        Bukkit.getScheduler().runTask(core, () -> {
+            for (Player online : Bukkit.getOnlinePlayers()) {
+                online.spigot().sendMessage(finalMsg);
+            }
+            if (finalSound != null) {
+                for (UUID targetId : mentionedPlayers) {
+                    Player target = Bukkit.getPlayer(targetId);
+                    if (target != null && target.isOnline()) {
+                        target.playSound(target.getLocation(), finalSound, 1.0f, 1.0f);
+                    }
+                }
+            }
+            Bukkit.getConsoleSender().sendMessage(consoleLine);
+        });
     }
 
-    private String applyPrefix(String template, String pfx) {
-        String coloredPfx = color(pfx);
-        boolean hasPrefix = !ChatColor.stripColor(coloredPfx).trim().isEmpty();
-        if (!hasPrefix) {
-            return template
-                    .replace("&8[{PREFIX}&8]", "")
-                    .replace("[{PREFIX}]", "")
-                    .replace("{PREFIX}", "")
-                    .replace("%prefix%", "");
+    private Sound resolveSound(String soundName) {
+        if (soundName == null || soundName.isBlank()) {
+            return null;
         }
-        return template
-                .replace("{PREFIX}", coloredPfx)
-                .replace("%prefix%", coloredPfx);
+        try {
+            return Sound.valueOf(soundName.trim().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException ex) {
+            core.getLogger().warning("Nieznany dzwiek w config.yml (settings.mentions.sound): " + soundName);
+            return null;
+        }
     }
 
     private String color(String s) {
