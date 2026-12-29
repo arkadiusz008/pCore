@@ -4,13 +4,13 @@ settings:
   chat-formats:
     admin:
       permission: "pcore.admin"
-      format: "&8[&7{TIME}&8] &8[&a{LEVEL}&8] &c&lADMIN &6{PLAYER}&8: &f{MESSAGE}"
+      format: "&8[&7{TIME}&8]&8[&a{LEVEL}&8]&c&lADMIN&8[{PREFIX}&8]&7{PLAYER}&8: &f{MESSAGE}"
     vip:
       permission: "pcore.vip"
-      format: "&8[&7{TIME}&8] &8[&a{LEVEL}&8] &bVIP &6{PLAYER}&8: &f{MESSAGE}"
+      format: "&8[&7{TIME}&8] &8[&a{LEVEL}&8] &bVIP {PREFIX}&6{PLAYER}&8: &f{MESSAGE}"
     default:
       permission: "none"
-      format: "&8[&7{TIME}&8] &8[&a{LEVEL}&8] &6{PLAYER}&8: &f{MESSAGE}"
+      format: "&8[&7{TIME}&8]&8[&a{LEVEL}&8]&8[{PREFIX}&8]&7{PLAYER}&8: &f{MESSAGE}"
 
   # Konfiguracja wspomnień (mentions)
   mentions:

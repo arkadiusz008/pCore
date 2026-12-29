@@ -6,7 +6,17 @@ settings:
   prefix: "&7[&6-=Þ=-&7]&f "
   vip-multiplier: 1.1
   xp-per-level-base: 75.0
-  tab-format: "&7[&a%lvl%&7] &f%player%"
+  # Formaty TAB (kolejność ma znaczenie - plugin sprawdzi je od góry)
+  tab-formats:
+    admin:
+      permission: "pcore.admin"
+      format: "&8[&a{LEVEL}&8] &c&lADMIN {PREFIX}&7{PLAYER}"
+    vip:
+      permission: "pcore.vip"
+      format: "&8[&a{LEVEL}&8] &bVIP {PREFIX}&6{PLAYER}"
+    default:
+      permission: "none"
+      format: "&8[&a{LEVEL}&8] {PREFIX}&f{PLAYER}"
 
 
 
@@ -16,7 +26,7 @@ messages:
   wrong-tool: "&cNiewłaściwy poziom kilofa - brak XP!"
   actionbar-xp: "&a+%xp%xp &8| &fSuma: %total% XP"
   storage-empty: "&cTwój schowek jest pusty!"
-
+  xp-received: "%prefix%&7Otrzymałeś &a+%xp% XP&7! &8(&7Łącznie: &e%total% XP&8)"
   stats-format:
     - "&8&m-------&r %prefix% &8&m-------"
     - "&7Statystyki gracza: &f%player%"
@@ -48,6 +58,7 @@ messages:
     subtitle: "&aAwansowałeś na poziom %lvl%"
     reward-msg: "&6Otrzymałeś nową nagrodę! Sprawdź &e/lvl help"
     money-receive: "&aOtrzymałeś dodatkowo &f%money%$ &ana konto!"
+    prefix-receive: "&7Odblokowano nowy prefix: %prefix_reward% &8(/lvl prefix)"
 
   gui:
     storage-title: "&8Twój Schowek Nagród"
@@ -67,13 +78,15 @@ messages:
 rewards:
   5:
     name: "&aZestaw Startowy"
+    prefix: "10;&a[Nowicjusz]&r "
     items:
       - "STONE_SWORD;1"
       - "BREAD;16"
     effects:
-      - "SPEED;10;0;&bSzybkość I"
+      - "SPEED;10;0;&bSzybkość I;pcore.effect.speed"
   10:
     name: "&6Zestaw VIP"
+    prefix: "11;&6[Weteran]&r "
     money: 500.0
     items:
       - "IRON_PICKAXE;1"
@@ -98,3 +111,46 @@ ores:
   NETHER_QUARTZ_ORE: 5.0
   NETHER_GOLD_ORE: 7.0
   ANCIENT_DEBRIS: 250.0
+
+# XP za zabijanie mobów (EntityType)
+mobs:
+  ZOMBIE: 3.0
+  SKELETON: 4.0
+  CREEPER: 5.0
+  SPIDER: 3.0
+  ENDERMAN: 8.0
+  BLAZE: 10.0
+  WITHER_SKELETON: 12.0
+
+# XP za ścinanie drewna (wymagana siekiera w ręce)
+wood:
+  OAK_LOG: 2.0
+  SPRUCE_LOG: 2.0
+  BIRCH_LOG: 2.0
+  JUNGLE_LOG: 2.5
+  ACACIA_LOG: 2.5
+  DARK_OAK_LOG: 2.5
+  MANGROVE_LOG: 3.0
+  CHERRY_LOG: 3.0
+  CRIMSON_STEM: 3.5
+  WARPED_STEM: 3.5
+
+# XP za zbieranie w pełni dojrzałych roślin (wymagana motyka w ręce)
+crops:
+  WHEAT: 2.0
+  CARROTS: 2.0
+  POTATOES: 2.0
+  BEETROOTS: 2.5
+  NETHER_WART: 3.5
+
+# XP za łowienie ryb
+fishing:
+  enabled: true
+  default-xp: 4.0
+  items:
+    COD: 4.0
+    SALMON: 5.0
+    TROPICAL_FISH: 8.0
+    PUFFERFISH: 7.0
+    NAME_TAG: 15.0
+    ENCHANTED_BOOK: 20.0

@@ -45,8 +45,11 @@ public class ChatManager implements Listener {
             Set<String> keys = formats.getKeys(false);
             for (String key : keys) {
                 String perm = formats.getString(key + ".permission");
-                if (perm.equalsIgnoreCase("none") || p.hasPermission(perm)) {
-                    rawFormat = formats.getString(key + ".format");
+                if (perm != null && (perm.equalsIgnoreCase("none") || p.hasPermission(perm))) {
+                    String candidate = formats.getString(key + ".format");
+                    if (candidate != null) {
+                        rawFormat = candidate;
+                    }
                     break; // Wybieramy pierwszy pasujący format od góry
                 }
             }
@@ -69,10 +72,10 @@ public class ChatManager implements Listener {
         String message = p.hasPermission("pcore.chat.colors") ? color(rawMessage) : rawMessage;
 
         // --- 3. BUDOWANIE WIADOMOŚCI ---
-        String formattedBase = color(rawFormat
+        String formatWithPrefix = applyPrefix(rawFormat, prefix);
+        String formattedBase = color(formatWithPrefix
                 .replace("{TIME}", time)
-                .replace("{LEVEL}", level)
-                .replace("{PREFIX}", color(prefix)));
+                .replace("{LEVEL}", level));
 
         String[] parts = formattedBase.split("\\{PLAYER\\}");
         if (parts.length == 0) return;
@@ -97,6 +100,21 @@ public class ChatManager implements Listener {
             online.spigot().sendMessage(finalMsg);
         }
         Bukkit.getConsoleSender().sendMessage(beforePlayer + p.getName() + afterPlayer);
+    }
+
+    private String applyPrefix(String template, String pfx) {
+        String coloredPfx = color(pfx);
+        boolean hasPrefix = !ChatColor.stripColor(coloredPfx).trim().isEmpty();
+        if (!hasPrefix) {
+            return template
+                    .replace("&8[{PREFIX}&8]", "")
+                    .replace("[{PREFIX}]", "")
+                    .replace("{PREFIX}", "")
+                    .replace("%prefix%", "");
+        }
+        return template
+                .replace("{PREFIX}", coloredPfx)
+                .replace("%prefix%", coloredPfx);
     }
 
     private String color(String s) {

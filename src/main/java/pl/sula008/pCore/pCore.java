@@ -3,6 +3,8 @@ package pl.sula008.pCore;
 import net.milkbowl.vault.economy.Economy;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -65,8 +67,8 @@ public class pCore extends JavaPlugin implements Listener {
     @Override
     public void onDisable() {
         if (lvlManager != null) {
-            for (UUID u : cache.keySet()) {
-                lvlManager.savePlayerData(u, true);
+            for (UUID u : new ArrayList<>(cache.keySet())) {
+                lvlManager.savePlayerData(u, true, false);
             }
         }
         try {
@@ -79,10 +81,16 @@ public class pCore extends JavaPlugin implements Listener {
     private void initDatabase() {
         try {
             connection = DriverManager.getConnection("jdbc:sqlite:" + getDataFolder() + "/database.db");
-            Statement s = connection.createStatement();
-            s.execute("CREATE TABLE IF NOT EXISTS players (uuid TEXT PRIMARY KEY, xp REAL, lvl INTEGER, exto REAL, female INTEGER, prefix TEXT DEFAULT '')");
-            s.execute("CREATE TABLE IF NOT EXISTS placed_blocks (location TEXT PRIMARY KEY)");
-            s.execute("CREATE TABLE IF NOT EXISTS storage (uuid TEXT, material TEXT, amount INTEGER)");
+            try (Statement s = connection.createStatement()) {
+                s.execute("CREATE TABLE IF NOT EXISTS players (uuid TEXT PRIMARY KEY, xp REAL, lvl INTEGER, exto REAL, female INTEGER, prefix TEXT DEFAULT '')");
+                s.execute("CREATE TABLE IF NOT EXISTS placed_blocks (location TEXT PRIMARY KEY)");
+                s.execute("CREATE TABLE IF NOT EXISTS storage (uuid TEXT, material TEXT, amount INTEGER, data TEXT DEFAULT '')");
+                try {
+                    s.execute("ALTER TABLE storage ADD COLUMN data TEXT DEFAULT ''");
+                } catch (SQLException ignored) {
+                    // Kolumna data juz istnieje w bazie
+                }
+            }
         } catch (SQLException e) {
             e.printStackTrace();
         }
@@ -125,10 +133,51 @@ public class pCore extends JavaPlugin implements Listener {
     }
 
     public void updateTab(Player p, PlayerData data) {
-        String format = getConfig().getString("settings.tab-format", "&7[&a%lvl%&7] &f%player%");
-        p.setPlayerListName(ChatColor.translateAlternateColorCodes('&', format
-                .replace("%lvl%", String.valueOf(data.lvl))
+        FileConfiguration cfg = (lvlManager != null && lvlManager.getLvlConfig() != null)
+                ? lvlManager.getLvlConfig()
+                : getConfig();
+
+        String rawFormat = "&7[&a{LEVEL}&7] &f{PLAYER}";
+        ConfigurationSection formats = cfg.getConfigurationSection("settings.tab-formats");
+
+        if (formats != null) {
+            for (String key : formats.getKeys(false)) {
+                String perm = formats.getString(key + ".permission");
+                if ("none".equalsIgnoreCase(perm) || (perm != null && p.hasPermission(perm))) {
+                    String candidate = formats.getString(key + ".format");
+                    if (candidate != null) {
+                        rawFormat = candidate;
+                    }
+                    break;
+                }
+            }
+        }
+
+        String pfx = (data != null && data.prefix != null) ? data.prefix : "";
+        int lvl = (data != null) ? data.lvl : 1;
+
+        String formatWithPrefix = applyPrefix(rawFormat, pfx);
+
+        p.setPlayerListName(ChatColor.translateAlternateColorCodes('&', formatWithPrefix
+                .replace("{LEVEL}", String.valueOf(lvl))
+                .replace("%lvl%", String.valueOf(lvl))
+                .replace("{PLAYER}", p.getName())
                 .replace("%player%", p.getName())));
+    }
+
+    private String applyPrefix(String template, String pfx) {
+        String coloredPfx = (pfx == null) ? "" : ChatColor.translateAlternateColorCodes('&', pfx);
+        boolean hasPrefix = !ChatColor.stripColor(coloredPfx).trim().isEmpty();
+        if (!hasPrefix) {
+            return template
+                    .replace("&8[{PREFIX}&8]", "")
+                    .replace("[{PREFIX}]", "")
+                    .replace("{PREFIX}", "")
+                    .replace("%prefix%", "");
+        }
+        return template
+                .replace("{PREFIX}", pfx)
+                .replace("%prefix%", pfx);
     }
 
     private boolean setupEconomy() {
