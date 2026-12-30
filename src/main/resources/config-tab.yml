@@ -1,0 +1,7 @@
+settings:
+  refresh-ticks: 40
+  header: |
+    &6-=Þ=- &e&lpCore &6-=Þ=-
+    &7Sezonowy serwer survival
+  footer: |
+    &7Poziom: &a{LEVEL} &8| &7XP: &e{XP} &8| &7Online: &b{ONLINE}&7/&b{MAX}

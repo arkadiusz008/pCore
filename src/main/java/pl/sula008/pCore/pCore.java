@@ -36,6 +36,7 @@ public class pCore extends JavaPlugin implements Listener {
     private final Map<UUID, PlayerData> cache = new ConcurrentHashMap<>();
     private LvlManager lvlManager;
     private PomocManager pomocManager;
+    private TabManager tabManager;
 
     @Override
     public void onEnable() {
@@ -47,6 +48,7 @@ public class pCore extends JavaPlugin implements Listener {
         saveDefaultConfig();
         saveResource("config-lvl.yml", false);
         saveResource("config-pomoc.yml", false);
+        saveResource("config-tab.yml", false);
 
         if (!setupEconomy()) {
             getLogger().severe("Nie znaleziono Vault! Nagrody pieniezne nie beda wyplacane.");
@@ -56,6 +58,7 @@ public class pCore extends JavaPlugin implements Listener {
 
         this.lvlManager = new LvlManager(this);
         this.pomocManager = new PomocManager(this);
+        this.tabManager = new TabManager(this);
 
         bindCommand("lvl", lvlManager, lvlManager);
         bindCommand("pcore", lvlManager, lvlManager);
@@ -93,6 +96,9 @@ public class pCore extends JavaPlugin implements Listener {
 
     @Override
     public void onDisable() {
+        if (tabManager != null) {
+            tabManager.shutdown();
+        }
         if (lvlManager != null) {
             for (UUID u : new ArrayList<>(cache.keySet())) {
                 lvlManager.savePlayerData(u, true, false);
@@ -178,6 +184,11 @@ public class pCore extends JavaPlugin implements Listener {
     }
 
     public void updateTab(Player p, PlayerData data) {
+        if (tabManager != null) {
+            tabManager.applyTab(p, data);
+            return;
+        }
+
         FileConfiguration cfg = (lvlManager != null && lvlManager.getLvlConfig() != null)
                 ? lvlManager.getLvlConfig()
                 : getConfig();
@@ -244,6 +255,7 @@ public class pCore extends JavaPlugin implements Listener {
     public Map<UUID, PlayerData> getCache() { return cache; }
     public LvlManager getLvlManager() { return lvlManager; }
     public PomocManager getPomocManager() { return pomocManager; }
+    public TabManager getTabManager() { return tabManager; }
 
     public static class PlayerData {
         public double xp, exto;
@@ -264,6 +276,10 @@ public class pCore extends JavaPlugin implements Listener {
         super.reloadConfig();
         if (lvlManager != null) {
             lvlManager.loadPluginData();
+        }
+        if (tabManager != null) {
+            tabManager.reload();
+        } else {
             for (Player p : Bukkit.getOnlinePlayers()) {
                 PlayerData d = cache.get(p.getUniqueId());
                 if (d != null) {
