@@ -1,0 +1,20 @@
+settings:
+  default-enabled: true
+  refresh-ticks: 40
+  title: "&6&lpCore"
+  lines:
+    - "&7&m----------------"
+    - "&fGracz: &e{PLAYER}"
+    - "&fPoziom: &a{LEVEL}"
+    - "&fXP: &b{XP}"
+    - "&fKasa: &6{MONEY}"
+    - "&fPing: &a{PING}ms"
+    - "&7&m----------------"
+    - "&7Online: &f{ONLINE}&7/&f{MAX}"
+
+messages:
+  only-player: "&cTa komenda jest dostepna tylko w grze."
+  usage: "%prefix%&eUzycie: &f/sb <on|off|status>"
+  enabled: "%prefix%&aWlaczono scoreboard."
+  disabled: "%prefix%&cWylaczono scoreboard."
+  status: "%prefix%&7Twoj scoreboard: %state%"

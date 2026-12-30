@@ -131,6 +131,10 @@ public class TabManager {
 
     private String replacePlaceholders(String template, Player p, int lvl, double xp, String pfx) {
         if (template == null) return "";
+        String money = "0";
+        if (core.getEcon() != null) {
+            money = String.format(Locale.US, "%.0f", core.getEcon().getBalance(p));
+        }
         return template
                 .replace("{LEVEL}", String.valueOf(lvl))
                 .replace("%lvl%", String.valueOf(lvl))
@@ -140,6 +144,8 @@ public class TabManager {
                 .replace("%player%", p.getName())
                 .replace("{PREFIX}", pfx)
                 .replace("%prefix%", pfx)
+                .replace("{MONEY}", money)
+                .replace("{KASA}", money)
                 .replace("{ONLINE}", String.valueOf(Bukkit.getOnlinePlayers().size()))
                 .replace("{MAX}", String.valueOf(Bukkit.getMaxPlayers()));
     }

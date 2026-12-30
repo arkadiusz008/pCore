@@ -3,6 +3,12 @@
 # ==========================================
 
 settings:
+  progress-bar:
+    length: 16
+    symbol: "|"
+    filled-color: "&a"
+    empty-color: "&7"
+    bracket-color: "&8"
   prefix: "&7[&6-=Þ=-&7]&f "
   vip-multiplier: 1.1
   xp-per-level-base: 75.0

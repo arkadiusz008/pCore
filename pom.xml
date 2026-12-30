@@ -6,7 +6,7 @@
 
     <groupId>pl.sula008</groupId>
     <artifactId>pCore</artifactId>
-    <version>1.14</version>
+    <version>1.15</version>
     <packaging>jar</packaging>
 
     <name>pCore</name>

@@ -37,6 +37,7 @@ public class pCore extends JavaPlugin implements Listener {
     private LvlManager lvlManager;
     private PomocManager pomocManager;
     private TabManager tabManager;
+    private ScoreboardManager scoreboardManager;
 
     @Override
     public void onEnable() {
@@ -49,6 +50,7 @@ public class pCore extends JavaPlugin implements Listener {
         saveResource("config-lvl.yml", false);
         saveResource("config-pomoc.yml", false);
         saveResource("config-tab.yml", false);
+        saveResource("config-scoreboard.yml", false);
 
         if (!setupEconomy()) {
             getLogger().severe("Nie znaleziono Vault! Nagrody pieniezne nie beda wyplacane.");
@@ -59,14 +61,17 @@ public class pCore extends JavaPlugin implements Listener {
         this.lvlManager = new LvlManager(this);
         this.pomocManager = new PomocManager(this);
         this.tabManager = new TabManager(this);
+        this.scoreboardManager = new ScoreboardManager(this);
 
         bindCommand("lvl", lvlManager, lvlManager);
         bindCommand("pcore", lvlManager, lvlManager);
         bindCommand("pomoc", pomocManager, null);
+        bindCommand("sb", scoreboardManager, scoreboardManager);
 
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getPluginManager().registerEvents(lvlManager, this);
         getServer().getPluginManager().registerEvents(pomocManager, this);
+        getServer().getPluginManager().registerEvents(scoreboardManager, this);
         getServer().getPluginManager().registerEvents(new ChatManager(this), this);
         getServer().getPluginManager().registerEvents(new RatatajHandler(this), this);
 
@@ -96,6 +101,9 @@ public class pCore extends JavaPlugin implements Listener {
 
     @Override
     public void onDisable() {
+        if (scoreboardManager != null) {
+            scoreboardManager.shutdown();
+        }
         if (tabManager != null) {
             tabManager.shutdown();
         }
@@ -123,6 +131,7 @@ public class pCore extends JavaPlugin implements Listener {
                     s.execute("CREATE TABLE IF NOT EXISTS players (uuid TEXT PRIMARY KEY, xp REAL, lvl INTEGER, exto REAL, female INTEGER, prefix TEXT DEFAULT '')");
                     s.execute("CREATE TABLE IF NOT EXISTS placed_blocks (location TEXT PRIMARY KEY)");
                     s.execute("CREATE TABLE IF NOT EXISTS storage (uuid TEXT, material TEXT, amount INTEGER, data TEXT DEFAULT '')");
+                    s.execute("CREATE TABLE IF NOT EXISTS scoreboard_settings (uuid TEXT PRIMARY KEY, sb_enabled INTEGER)");
                     try {
                         s.execute("ALTER TABLE storage ADD COLUMN data TEXT DEFAULT ''");
                     } catch (SQLException ignored) {
@@ -168,9 +177,15 @@ public class pCore extends JavaPlugin implements Listener {
             }
 
             cache.put(u, data);
+            if (scoreboardManager != null) {
+                scoreboardManager.loadPlayerState(u);
+            }
             Bukkit.getScheduler().runTask(this, () -> {
                 if (p.isOnline()) {
                     updateTab(p, data);
+                    if (scoreboardManager != null) {
+                        scoreboardManager.applyScoreboard(p, data);
+                    }
                 }
             });
         });
@@ -256,6 +271,7 @@ public class pCore extends JavaPlugin implements Listener {
     public LvlManager getLvlManager() { return lvlManager; }
     public PomocManager getPomocManager() { return pomocManager; }
     public TabManager getTabManager() { return tabManager; }
+    public ScoreboardManager getScoreboardManager() { return scoreboardManager; }
 
     public static class PlayerData {
         public double xp, exto;
@@ -286,6 +302,9 @@ public class pCore extends JavaPlugin implements Listener {
                     updateTab(p, d);
                 }
             }
+        }
+        if (scoreboardManager != null) {
+            scoreboardManager.reload();
         }
         if (pomocManager != null) {
             pomocManager.reload();

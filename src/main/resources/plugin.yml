@@ -1,5 +1,5 @@
 name: pCore
-version: 1.14
+version: 1.15
 main: pl.sula008.pCore.pCore
 api-version: '26.3'
 author: sula008
@@ -20,7 +20,9 @@ commands:
   pomoc:
     description: Menu pomocy serwera.
     usage: /pomoc
-
+  sb:
+    description: Wlacza lub wylacza scoreboard
+    usage: /sb <on|off|status>
 
 permissions:
   pcore.admin:
